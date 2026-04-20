@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C12 — Experimental Techniques and Chemical Analysis — Exam Simulator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f5f7fa; color: #1a1a1a; line-height: 1.6; }
+  .header { background: #1a3c5e; color: white; padding: 20px; text-align: center; position: sticky; top: 0; z-index: 100; }
+  .header h1 { font-size: 22px; }
+  .timer { font-size: 28px; font-weight: 700; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .timer.warning { color: #ff9800; }
+  .timer.danger { color: #ff4444; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .exam-info {
+    background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center;
+  }
+  .exam-info .stat { display: inline-block; margin: 0 16px; }
+  .exam-info .stat-val { font-size: 24px; font-weight: 700; color: #2a5f8f; }
+  .exam-info .stat-label { font-size: 12px; color: #888; }
+  .q-card {
+    background: white; border-radius: 12px; padding: 24px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .q-card .q-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .q-card .q-num { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+  .q-card .q-marks { font-size: 12px; color: #2a5f8f; font-weight: 600; }
+  .q-card .q-text { font-size: 16px; margin-bottom: 12px; }
+  .q-card textarea {
+    width: 100%; min-height: 100px; padding: 12px; border: 2px solid #e0e0e0;
+    border-radius: 8px; font-family: inherit; font-size: 14px; resize: vertical;
+  }
+  .q-card textarea:focus { border-color: #2a5f8f; outline: none; }
+  .answer-reveal {
+    margin-top: 12px; padding: 12px 16px; background: #f0faf0;
+    border-left: 3px solid #2d8a4e; border-radius: 4px; font-size: 14px;
+    display: none; white-space: pre-wrap;
+  }
+  .answer-reveal.show { display: block; }
+  .controls { text-align: center; margin: 24px 0; }
+  .controls button {
+    padding: 12px 32px; border: none; border-radius: 8px; font-size: 16px;
+    font-weight: 600; cursor: pointer; margin: 0 8px;
+  }
+  .btn-start { background: #2a5f8f; color: white; }
+  .btn-start:hover { background: #1a3c5e; }
+  .btn-submit { background: #2d8a4e; color: white; }
+  .btn-submit:hover { background: #1d6a3e; }
+  .btn-show { background: #e0e0e0; color: #333; }
+  .btn-show:hover { background: #d0d0d0; }
+  .hidden { display: none; }
+  .results {
+    background: white; border-radius: 12px; padding: 32px; text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .results h2 { font-size: 28px; margin-bottom: 16px; }
+  .results .time-taken { font-size: 18px; color: #555; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>C12 — Experimental Techniques and Chemical Analysis — Exam Simulator</h1>
+  <div class="timer" id="timer">--:--</div>
+</div>
+<div class="container">
+  <div class="exam-info" id="examInfo">
+    <div class="stat"><div class="stat-val" id="totalQ">-</div><div class="stat-label">Questions</div></div>
+    <div class="stat"><div class="stat-val" id="totalM">-</div><div class="stat-label">Total Marks</div></div>
+    <div class="stat"><div class="stat-val" id="timeLimit">-</div><div class="stat-label">Minutes</div></div>
+    <div style="margin-top:16px;">
+      <button class="btn-start" id="btnStart" onclick="startExam()">Start Exam</button>
+    </div>
+  </div>
+  <div id="questionsArea" class="hidden"></div>
+  <div id="submitArea" class="hidden controls">
+    <button class="btn-submit" onclick="submitExam()">Submit &amp; View Answers</button>
+  </div>
+  <div id="resultsArea" class="hidden"></div>
+</div>
+<script>
+const EXAM = {"title": "C12 \u2014 Experimental Techniques and Chemical Analysis", "timeMinutes": 45, "questions": [{"id": "Question C12.01", "question": "A student wanted to accurately measure the temperature change for the reaction between sodium carbonate and hydrochloric acid. What equipment would you advise they select to measure the temperature and volumes?", "answer": "Use a digital temperature probe (resolution 0.1 \u00b0C) or a thermometer for the temperature. For volumes, use a measuring cylinder for the hydrochloric acid. If high accuracy is needed for the sodium carbonate solution, use a volumetric pipette to measure a fixed volume, or a burette to measure a variable volume.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.02", "question": "The true time for a reaction is 1.06 min. A student recorded 1.23 min, 1.22 min and 1.23 min. The teacher said these data were accurate but not precise. Was the teacher correct?", "answer": "No, the teacher was incorrect. The data are precise because the repeated values (1.23, 1.22, 1.23) are very close together. However, the data are not accurate because the mean (\u22481.23 min) is significantly different from the true value (1.06 min). The teacher got the terms the wrong way round.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.03", "question": "A student used a balance with a resolution of 0.1 g to measure 1.3 g of magnesium ribbon and added this to 10.0 cm\u00b3 of 1.0 mol/dm\u00b3 hydrochloric acid using a 20 cm\u00b3 measuring cylinder with a resolution of 0.5 cm\u00b3. How could any random errors be reduced?", "answer": "Use a balance with a higher resolution (e.g. 0.001 g) for a more precise mass measurement. Use a smaller measuring cylinder (e.g. 10 cm\u00b3) or a burette for a more accurate volume measurement. Repeat the experiment several times and calculate the mean to reduce the impact of random errors.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.04", "question": "A simple chromatogram from a red marker pen showed two dots in a vertical line. What does this tell you about the ink used?", "answer": "The ink in the red marker pen is a mixture of at least two different dyes. Each dye has a different solubility in the solvent and/or a different attraction to the paper, so they separate into two distinct spots. If the ink were a single pure dye, only one spot would appear.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.05", "question": "A student tried to separate some inks from a black marker pen using paper chromatography but the ink remained on the baseline. Why did the ink not move and what should the student do to improve the experiment?", "answer": "The ink did not move because the dyes in the ink are insoluble in the solvent used (likely water). The student should try a different solvent, such as ethanol or propanone (an organic solvent), which may dissolve the dyes and allow separation. When using an organic solvent, the experiment should be carried out in a tank with a lid to prevent the solvent evaporating.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.06", "question": "When analysing a chromatogram, the distance moved by the solvent from the baseline was 2.8 cm and the distance travelled by the sample was 2.3 cm. Calculate the R_f value to 2 decimal places. Using the same ink but a larger piece of paper where the solvent front travelled 9.7 cm, predict the distance moved by the sample.", "answer": "R_f = 2.3 / 2.8 = 0.82 (to 2 decimal places). Since R_f is constant for the same substance in the same solvent at the same temperature, on the larger paper: distance = R_f \u00d7 solvent front distance = 0.82 \u00d7 9.7 = 8.0 cm (to 1 decimal place).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.07", "question": "Explain how a nichrome wire probe and Bunsen burner can be used to show the presence of sodium ions.", "answer": "Heat the nichrome wire in a roaring Bunsen flame, then dip it in concentrated hydrochloric acid. Repeat until no colour is seen in the flame. Dip the clean wire in the acid again to wet it, then place it in the test sample. Hold the wire in the edge of a roaring Bunsen flame. A yellow flame colour confirms the presence of sodium ions (Na\u207a).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.08", "question": "Flame tests on three different metal sulfates (SO\u2084\u00b2\u207b) gave three different coloured flames: lilac, red and blue-green. What metal ion was present in each test? Deduce the formulae of the three sulfates.", "answer": "Lilac flame = potassium (K\u207a), so the salt is K\u2082SO\u2084 (potassium sulfate). Red flame = lithium (Li\u207a), so the salt is Li\u2082SO\u2084 (lithium sulfate). Blue-green flame = copper(II) (Cu\u00b2\u207a), so the salt is CuSO\u2084 (copper(II) sulfate).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.09", "question": "Dilute sodium hydroxide solution was added dropwise to copper(II) sulfate solution to form a light blue precipitate of copper(II) hydroxide. Which of these symbol equations is/are correct?\nA: CuSO\u2084 + NaOH \u2192 CuOH + NaSO\u2084\nB: CuSO\u2084(aq) + 2NaOH(l) \u2192 Cu(OH)\u2082(s) + Na\u2082SO\u2084(aq)\nC: CuSO\u2084(aq) + 2NaOH(aq) \u2192 Cu(OH)\u2082(s) + Na\u2082SO\u2084(aq)\nD: CuSO\u2084(aq) + NaOH(aq) \u2192 Cu(OH)\u2082(s) + Na\u2082SO\u2084(s)\nE: CuSO\u2084 + 2NaOH \u2192 Cu(OH)\u2082 + Na\u2082SO\u2084", "answer": "C and E are correct. C is fully correct with balanced formulae and correct state symbols. E is correctly balanced but without state symbols (still valid as a symbol equation). A is wrong (incorrect formulae). B has the wrong state symbol for NaOH (should be aq, not l). D is unbalanced and has wrong state for Na\u2082SO\u2084.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.10", "question": "Which equation from C12.09 reveals that the reaction involves precipitation?", "answer": "Equation C \u2014 CuSO\u2084(aq) + 2NaOH(aq) \u2192 Cu(OH)\u2082(s) + Na\u2082SO\u2084(aq). The state symbol (s) for Cu(OH)\u2082 shows that an insoluble solid (precipitate) is formed from two aqueous solutions.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.11", "question": "5 cm\u00b3 of iron(II) and iron(III) chloride were placed into separate clean test-tubes and a few drops of aqueous sodium hydroxide solution were added. Describe the observations for each salt.", "answer": "Iron(II) chloride + NaOH(aq): a green precipitate of iron(II) hydroxide, Fe(OH)\u2082, is formed. This precipitate is insoluble in excess NaOH. If left to stand, the surface turns brown as Fe(OH)\u2082 is slowly oxidised to Fe(OH)\u2083. Iron(III) chloride + NaOH(aq): a red-brown precipitate of iron(III) hydroxide, Fe(OH)\u2083, is formed. This precipitate is insoluble in excess NaOH.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.12", "question": "5 cm\u00b3 of copper(II) sulfate solution was placed into a clean test-tube and aqueous sodium hydroxide was added dropwise. In another experiment, 5 cm\u00b3 of copper(II) sulfate solution was placed into a clean test-tube and dilute ammonia solution was added dropwise. Describe fully what would be seen during each experiment.", "answer": "With NaOH(aq): A light blue precipitate of copper(II) hydroxide forms. Adding excess NaOH has no further effect \u2014 the precipitate remains insoluble. With NH\u2083(aq): A light blue precipitate of copper(II) hydroxide forms initially (similar to NaOH). However, when excess ammonia is added, the precipitate redissolves to form a dark blue solution (a copper-ammonia complex).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.13", "question": "The test for carbonate ions can use any dilute acid. Explain why the type of acid does not matter, referring to equations for each acid with sodium carbonate.", "answer": "With HCl: Na\u2082CO\u2083 + 2HCl \u2192 2NaCl + H\u2082O + CO\u2082. With H\u2082SO\u2084: Na\u2082CO\u2083 + H\u2082SO\u2084 \u2192 Na\u2082SO\u2084 + H\u2082O + CO\u2082. With HNO\u2083: Na\u2082CO\u2083 + 2HNO\u2083 \u2192 2NaNO\u2083 + H\u2082O + CO\u2082. In every case, carbon dioxide gas is produced, which turns limewater milky. The type of acid does not matter because the carbonate ion reacts with H\u207a ions (from any acid) to produce CO\u2082 and water. Only the salt product differs.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.14", "question": "Two solutions were prepared, one of magnesium bromide (MgBr\u2082) and the other of magnesium chloride (MgCl\u2082). How could acidified silver nitrate (AgNO\u2083) be used to show which solution contained the magnesium bromide? Give equations.", "answer": "Add dilute nitric acid to each solution to remove any carbonate interference, then add aqueous silver nitrate. The MgBr\u2082 solution will form a cream precipitate (silver bromide): MgBr\u2082(aq) + 2AgNO\u2083(aq) \u2192 Mg(NO\u2083)\u2082(aq) + 2AgBr(s). The MgCl\u2082 solution will form a white precipitate (silver chloride): MgCl\u2082(aq) + 2AgNO\u2083(aq) \u2192 Mg(NO\u2083)\u2082(aq) + 2AgCl(s). The cream vs white colour difference distinguishes the two.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.15", "question": "A student testing for sulfate ions used barium nitrate acidified with dilute sulfuric acid instead of the recommended hydrochloric acid. Would this change affect the student&#x27;s results?", "answer": "Yes, it would give a false positive. Using sulfuric acid introduces sulfate ions (SO\u2084\u00b2\u207b) into the solution. These sulfate ions would react with the barium nitrate to form a white precipitate of BaSO\u2084 regardless of whether the test sample contained sulfate ions. The correct procedure is to acidify with dilute nitric acid or hydrochloric acid, which do not introduce sulfate ions.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.16", "question": "In the test for nitrate ions (NO\u2083\u207b), the nitrate ion is reduced to ammonia (NH\u2083) and the aluminium is oxidised. Write a half-equation for the oxidation of aluminium metal to aluminium ions.", "answer": "Al \u2192 Al\u00b3\u207a + 3e\u207b", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.17", "question": "A colourless, odourless gas produced a white precipitate when bubbled through limewater. (a) What gas was present? (b) Give the balanced symbol equation for the reaction.", "answer": "(a) Carbon dioxide (CO\u2082). (b) CO\u2082(g) + Ca(OH)\u2082(aq) \u2192 CaCO\u2083(s) + H\u2082O(l). The white precipitate is calcium carbonate (CaCO\u2083), which is insoluble and makes the limewater appear cloudy/milky.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.18", "question": "A colourless, odourless gas did not relight a glowing splint and did not turn limewater cloudy. What conclusions can you make about this gas?", "answer": "The gas is not oxygen (it would have relit the glowing splint) and it is not carbon dioxide (it would have turned limewater cloudy). It could be hydrogen (test with a lit splint for a squeaky pop) or nitrogen (which is unreactive and would not respond to any of the standard gas tests). Further testing is needed to identify it.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.19", "question": "A titration uses two accurate pieces of glassware. What are they and how do they differ?", "answer": "The two pieces are a volumetric pipette and a burette. A volumetric pipette measures a fixed volume of liquid very accurately (e.g. exactly 25.0 cm\u00b3). A burette measures a variable volume of liquid accurately (typically 0\u201350.0 cm\u00b3) and allows controlled dropwise addition.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.20", "question": "Why should methyl orange or thymolphthalein be used to detect the end-point of an acid-base titration rather than universal indicator?", "answer": "Methyl orange and thymolphthalein give a sharp, distinct colour change at a specific pH, making it easy to identify the exact end-point. Universal indicator changes colour gradually over a wide pH range, making it impossible to identify the precise point of neutralisation.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.21", "question": "When carrying out a titration, the method states &#x27;the conical flask must also be swirled&#x27;. Why is this important?", "answer": "Swirling ensures that the acid from the burette is thoroughly mixed with the alkali in the flask. Without swirling, the acid may remain concentrated in one area and react locally without fully neutralising all the alkali. This could cause the indicator to change colour prematurely at the point of addition, giving an inaccurate end-point.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C12.22", "question": "A titration was repeated five times and the titre volumes were: 12.70 cm\u00b3, 12.15 cm\u00b3, 12.35 cm\u00b3, 12.10 cm\u00b3 and 12.10 cm\u00b3. If these results were to be used to calculate a concentration, what was the mean titre?", "answer": "The first result (12.70 cm\u00b3) is the trial/pilot run and is anomalous \u2014 it should be excluded. The concordant results are: 12.15, 12.35, 12.10, and 12.10 cm\u00b3. However, 12.35 could also be considered slightly high. Using the three closest concordant results (12.15, 12.10, 12.10): Mean = (12.15 + 12.10 + 12.10) / 3 = 12.12 cm\u00b3 (to 2 d.p.). Alternatively, including 12.35: Mean = (12.15 + 12.35 + 12.10 + 12.10) / 4 = 12.18 cm\u00b3.\n\n---\n\n## 7. Quick Revision Card\n\n| Topic | Must-Know Points |\n|-------|-----------------|\n| Variables | Independent = changed (x-axis); Dependent = measured (y-axis); Controlled = kept constant |\n| Accuracy vs Precision | Accurate = close to true value; Precise = close to each other |\n| Separation: solid + solid | Use a suitable solvent (different solubilities) |\n| Separ", "marks": 2, "hasImage": false, "imagePath": null}], "totalMarks": 44};
+let timerInterval = null;
+let secondsLeft = 0;
+let startTime = null;
+
+document.getElementById('totalQ').textContent = EXAM.questions.length;
+document.getElementById('totalM').textContent = EXAM.totalMarks;
+document.getElementById('timeLimit').textContent = EXAM.timeMinutes;
+
+function startExam() {
+  document.getElementById('btnStart').classList.add('hidden');
+  document.getElementById('questionsArea').classList.remove('hidden');
+  document.getElementById('submitArea').classList.remove('hidden');
+  secondsLeft = EXAM.timeMinutes * 60;
+  startTime = Date.now();
+  renderQuestions();
+  timerInterval = setInterval(tick, 1000);
+  tick();
+}
+
+function tick() {
+  secondsLeft--;
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  const el = document.getElementById('timer');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer' + (secondsLeft < 300 ? (secondsLeft < 60 ? ' danger' : ' warning') : '');
+  if (secondsLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+}
+
+function renderQuestions() {
+  const area = document.getElementById('questionsArea');
+  area.innerHTML = '';
+  EXAM.questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">Question ${i+1} — ${q.id}</span>
+        <span class="q-marks">[${q.marks} marks]</span>
+      </div>
+      <div class="q-text">${q.question}</div>
+      <textarea id="ans_${i}" placeholder="Write your answer here..."></textarea>
+      <div class="answer-reveal" id="reveal_${i}"><b>Model Answer:</b><br>${q.answer}</div>
+    `;
+    area.appendChild(div);
+  });
+}
+
+function submitExam() {
+  clearInterval(timerInterval);
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+  const m = Math.floor(elapsed / 60);
+  const s = elapsed % 60;
+
+  document.getElementById('submitArea').classList.add('hidden');
+  document.querySelectorAll('.answer-reveal').forEach(el => el.classList.add('show'));
+  document.querySelectorAll('textarea').forEach(el => el.disabled = true);
+  document.getElementById('timer').textContent = 'DONE';
+  document.getElementById('timer').className = 'timer';
+
+  const results = document.getElementById('resultsArea');
+  results.classList.remove('hidden');
+  results.innerHTML = `
+    <div class="results">
+      <h2>Exam Complete</h2>
+      <div class="time-taken">Time taken: ${m}m ${s}s</div>
+      <p style="margin-top:12px;color:#555;">Model answers shown below each question. Review your responses.</p>
+    </div>
+  `;
+
+  try {
+    const sessions = JSON.parse(localStorage.getItem('sf_exam_sessions') || '[]');
+    sessions.push({ date: new Date().toISOString(), questions: EXAM.questions.length, totalMarks: EXAM.totalMarks, timeSec: elapsed });
+    localStorage.setItem('sf_exam_sessions', JSON.stringify(sessions));
+  } catch(e) {}
+}
+</script>
+</body>
+</html>

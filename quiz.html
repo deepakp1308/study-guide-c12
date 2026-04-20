@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C12 — Experimental Techniques and Chemical Analysis — Interactive Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, 'Helvetica Neue', sans-serif;
+    background: #f5f7fa;
+    color: #1a1a1a;
+    line-height: 1.6;
+  }
+  .header {
+    background: #1a3c5e;
+    color: white;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .header h1 { font-size: 24px; margin-bottom: 4px; }
+  .header p { opacity: 0.8; font-size: 14px; }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .progress-bar {
+    background: #e0e0e0;
+    border-radius: 8px;
+    height: 8px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: #2a5f8f;
+    height: 100%;
+    transition: width 0.3s ease;
+    border-radius: 8px;
+  }
+  .score-display {
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 16px;
+  }
+  .question-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: none;
+  }
+  .question-card.active { display: block; }
+  .question-card .q-number {
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .question-card .q-type {
+    display: inline-block;
+    background: #e8f0fe;
+    color: #1a3c5e;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .question-card .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    background: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .option:hover { border-color: #2a5f8f; background: #f0f4ff; }
+  .option.selected { border-color: #2a5f8f; background: #e8f0fe; }
+  .option.correct { border-color: #2d8a4e; background: #e8f5e9; }
+  .option.wrong { border-color: #c62828; background: #ffebee; }
+  .option:disabled { cursor: default; opacity: 0.85; }
+  .tf-btns { display: flex; gap: 12px; }
+  .tf-btns button {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s;
+  }
+  .tf-btns button:hover { border-color: #2a5f8f; }
+  .tf-btns button.correct { border-color: #2d8a4e; background: #e8f5e9; }
+  .tf-btns button.wrong { border-color: #c62828; background: #ffebee; }
+  .freeform-area {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+  }
+  .explanation {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-left: 3px solid #2a5f8f;
+    border-radius: 4px;
+    font-size: 14px;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .nav-btns {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+  .nav-btns button {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-next { background: #2a5f8f; color: white; }
+  .btn-next:hover { background: #1a3c5e; }
+  .btn-reveal { background: #e0e0e0; color: #333; }
+  .btn-reveal:hover { background: #d0d0d0; }
+  .results-card {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: none;
+  }
+  .results-card h2 { font-size: 28px; margin-bottom: 8px; }
+  .results-card .score-big {
+    font-size: 64px;
+    font-weight: 700;
+    color: #2a5f8f;
+    margin: 16px 0;
+  }
+  .results-card .grade { font-size: 18px; margin-bottom: 24px; }
+  .btn-restart {
+    padding: 12px 32px;
+    background: #2a5f8f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>C12 — Experimental Techniques and Chemical Analysis</h1>
+  <p>Interactive Study Quiz</p>
+</div>
+<div class="container">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="score-display" id="scoreDisplay">Question 1 of —</div>
+  <div id="questionsContainer"></div>
+  <div class="results-card" id="resultsCard">
+    <h2>Quiz Complete!</h2>
+    <div class="score-big" id="finalScore">0%</div>
+    <div class="grade" id="gradeText"></div>
+    <button class="btn-restart" onclick="restart()">Try Again</button>
+  </div>
+</div>
+<script>
+const DATA = {"title": "C12 \u2014 Experimental Techniques and Chemical Analysis", "mcq": [{"id": "term_0", "type": "mcq", "question": "What is the definition of <b>Accuracy</b>?", "options": ["How close a measured value is to the true value", "The ratio of the distance moved by a substance to the distance moved by the solvent front; always between 0 and 1 with no units", "Getting similar results when different people perform the experiment", "A technique where acid is added to base (or vice versa) to find the concentration of one solution"], "correct": 0, "explanation": "How close a measured value is to the true value"}, {"id": "term_1", "type": "mcq", "question": "What is the definition of <b>Precision</b>?", "options": ["Analysis that identifies what substances are present (not how much)", "An insoluble solid formed when two solutions are mixed", "How close repeated measurements are to each other", "The solid that remains in the filter after filtration"], "correct": 2, "explanation": "How close repeated measurements are to each other"}, {"id": "term_2", "type": "mcq", "question": "What is the definition of <b>Resolution</b>?", "options": ["How close repeated measurements are to each other", "The final dried result of a chromatography experiment showing separated components", "The smallest change a measuring instrument can detect", "A reaction that produces an insoluble solid (precipitate) from two solutions"], "correct": 2, "explanation": "The smallest change a measuring instrument can detect"}, {"id": "term_3", "type": "mcq", "question": "What is the definition of <b>Calibration</b>?", "options": ["Checking a measuring instrument against known standards before use", "The final dried result of a chromatography experiment showing separated components", "A technique where acid is added to base (or vice versa) to find the concentration of one solution", "The liquid that passes through a filter"], "correct": 0, "explanation": "Checking a measuring instrument against known standards before use"}, {"id": "term_4", "type": "mcq", "question": "What is the definition of <b>Repeatability</b>?", "options": ["How close a measured value is to the true value", "Getting similar results when the same person repeats the experiment", "An insoluble solid formed when two solutions are mixed", "Checking a measuring instrument against known standards before use"], "correct": 1, "explanation": "Getting similar results when the same person repeats the experiment"}, {"id": "term_5", "type": "mcq", "question": "What is the definition of <b>Reproducibility</b>?", "options": ["Getting similar results when different people perform the experiment", "Analysis that identifies what substances are present (not how much)", "The solid that remains in the filter after filtration", "How close a measured value is to the true value"], "correct": 0, "explanation": "Getting similar results when different people perform the experiment"}, {"id": "term_6", "type": "mcq", "question": "What is the definition of <b>Random error</b>?", "options": ["The solid that remains in the filter after filtration", "The purified liquid collected after distillation", "Unpredictable variation in measurements; reduced by averaging repeated results", "Analysis that identifies what substances are present (not how much)"], "correct": 2, "explanation": "Unpredictable variation in measurements; reduced by averaging repeated results"}, {"id": "term_7", "type": "mcq", "question": "What is the definition of <b>Systematic error</b>?", "options": ["The purified liquid collected after distillation", "The ratio of the distance moved by a substance to the distance moved by the solvent front; always between 0 and 1 with no units", "An insoluble solid formed when two solutions are mixed", "A consistent error by the same amount each time (e.g. zero error on a balance)"], "correct": 3, "explanation": "A consistent error by the same amount each time (e.g. zero error on a balance)"}, {"id": "term_8", "type": "mcq", "question": "What is the definition of <b>Anomalous data</b>?", "options": ["Getting similar results when the same person repeats the experiment", "Checking a measuring instrument against known standards before use", "Results that do not fit the expected pattern and should be excluded from the mean", "A consistent error by the same amount each time (e.g. zero error on a balance)"], "correct": 2, "explanation": "Results that do not fit the expected pattern and should be excluded from the mean"}, {"id": "term_9", "type": "mcq", "question": "What is the definition of <b>Filtrate</b>?", "options": ["Checking a measuring instrument against known standards before use", "The point in a titration where the indicator changes colour permanently, showing neutralisation is complete", "Results that do not fit the expected pattern and should be excluded from the mean", "The liquid that passes through a filter"], "correct": 3, "explanation": "The liquid that passes through a filter"}, {"id": "term_10", "type": "mcq", "question": "What is the definition of <b>Residue</b>?", "options": ["The solid that remains in the filter after filtration", "Small pieces of material added to a liquid being heated to prevent sudden violent boiling", "Results that do not fit the expected pattern and should be excluded from the mean", "Getting similar results when the same person repeats the experiment"], "correct": 0, "explanation": "The solid that remains in the filter after filtration"}, {"id": "term_11", "type": "mcq", "question": "What is the definition of <b>Distillate</b>?", "options": ["The purified liquid collected after distillation", "Analysis that determines the amount or concentration of a substance", "An insoluble solid formed when two solutions are mixed", "Small pieces of material added to a liquid being heated to prevent sudden violent boiling"], "correct": 0, "explanation": "The purified liquid collected after distillation"}, {"id": "term_12", "type": "mcq", "question": "What is the definition of <b>Anti-bumping granules</b>?", "options": ["Small pieces of material added to a liquid being heated to prevent sudden violent boiling", "A consistent error by the same amount each time (e.g. zero error on a balance)", "Unpredictable variation in measurements; reduced by averaging repeated results", "The volume of solution added from the burette during a titration"], "correct": 0, "explanation": "Small pieces of material added to a liquid being heated to prevent sudden violent boiling"}, {"id": "term_13", "type": "mcq", "question": "What is the definition of <b>Chromatogram</b>?", "options": ["The final dried result of a chromatography experiment showing separated components", "The point in a titration where the indicator changes colour permanently, showing neutralisation is complete", "An insoluble solid formed when two solutions are mixed", "The solid that remains in the filter after filtration"], "correct": 0, "explanation": "The final dried result of a chromatography experiment showing separated components"}, {"id": "term_14", "type": "mcq", "question": "What is the definition of <b>Solvent front</b>?", "options": ["The solid that remains in the filter after filtration", "An insoluble solid formed when two solutions are mixed", "The farthest point reached by the solvent during chromatography", "Getting similar results when different people perform the experiment"], "correct": 2, "explanation": "The farthest point reached by the solvent during chromatography"}, {"id": "term_15", "type": "mcq", "question": "What is the definition of <b>R_f value</b>?", "options": ["The farthest point reached by the solvent during chromatography", "The smallest change a measuring instrument can detect", "The ratio of the distance moved by a substance to the distance moved by the solvent front; always between 0 and 1 with no units", "The point in a titration where the indicator changes colour permanently, showing neutralisation is complete"], "correct": 2, "explanation": "The ratio of the distance moved by a substance to the distance moved by the solvent front; always between 0 and 1 with no units"}, {"id": "term_16", "type": "mcq", "question": "What is the definition of <b>Precipitate</b>?", "options": ["An insoluble solid formed when two solutions are mixed", "The solid that remains in the filter after filtration", "The final dried result of a chromatography experiment showing separated components", "Unpredictable variation in measurements; reduced by averaging repeated results"], "correct": 0, "explanation": "An insoluble solid formed when two solutions are mixed"}, {"id": "term_17", "type": "mcq", "question": "What is the definition of <b>Precipitation reaction</b>?", "options": ["The solid that remains in the filter after filtration", "A reaction that produces an insoluble solid (precipitate) from two solutions", "The ratio of the distance moved by a substance to the distance moved by the solvent front; always between 0 and 1 with no units", "Getting similar results when different people perform the experiment"], "correct": 1, "explanation": "A reaction that produces an insoluble solid (precipitate) from two solutions"}, {"id": "term_18", "type": "mcq", "question": "What is the definition of <b>Qualitative analysis</b>?", "options": ["Unpredictable variation in measurements; reduced by averaging repeated results", "Analysis that identifies what substances are present (not how much)", "Small pieces of material added to a liquid being heated to prevent sudden violent boiling", "The ratio of the distance moved by a substance to the distance moved by the solvent front; always between 0 and 1 with no units"], "correct": 1, "explanation": "Analysis that identifies what substances are present (not how much)"}, {"id": "term_19", "type": "mcq", "question": "What is the definition of <b>Quantitative analysis</b>?", "options": ["A reaction that produces an insoluble solid (precipitate) from two solutions", "Analysis that identifies what substances are present (not how much)", "Analysis that determines the amount or concentration of a substance", "Getting similar results when different people perform the experiment"], "correct": 2, "explanation": "Analysis that determines the amount or concentration of a substance"}, {"id": "term_20", "type": "mcq", "question": "What is the definition of <b>Acid\u2013base titration</b>?", "options": ["The farthest point reached by the solvent during chromatography", "How close a measured value is to the true value", "A technique where acid is added to base (or vice versa) to find the concentration of one solution", "An insoluble solid formed when two solutions are mixed"], "correct": 2, "explanation": "A technique where acid is added to base (or vice versa) to find the concentration of one solution"}, {"id": "term_21", "type": "mcq", "question": "What is the definition of <b>Titre</b>?", "options": ["The smallest change a measuring instrument can detect", "Results that do not fit the expected pattern and should be excluded from the mean", "How close a measured value is to the true value", "The volume of solution added from the burette during a titration"], "correct": 3, "explanation": "The volume of solution added from the burette during a titration"}, {"id": "term_22", "type": "mcq", "question": "What is the definition of <b>End-point</b>?", "options": ["The point in a titration where the indicator changes colour permanently, showing neutralisation is complete", "Analysis that determines the amount or concentration of a substance", "Results that do not fit the expected pattern and should be excluded from the mean", "How close repeated measurements are to each other"], "correct": 0, "explanation": "The point in a titration where the indicator changes colour permanently, showing neutralisation is complete"}], "freeform": [{"id": "qa_0", "type": "freeform", "question": "A student used a balance with a resolution of 0.1 g to measure 1.3 g of magnesium ribbon and added this to 10.0 cm\u00b3 of 1.0 mol/dm\u00b3 hydrochloric acid using a 20 cm\u00b3 measuring cylinder with a resolution of 0.5 cm\u00b3. How could any random errors be reduced?", "answer": "Use a balance with a higher resolution (e.g. 0.001 g) for a more precise mass measurement. Use a smaller measuring cylinder (e.g. 10 cm\u00b3) or a burette for a more accurate volume measurement. Repeat the experiment several times and calculate the mean to reduce the impact of random errors.", "marks": null}, {"id": "qa_1", "type": "freeform", "question": "A simple chromatogram from a red marker pen showed two dots in a vertical line. What does this tell you about the ink used?", "answer": "The ink in the red marker pen is a mixture of at least two different dyes. Each dye has a different solubility in the solvent and/or a different attraction to the paper, so they separate into two distinct spots. If the ink were a single pure dye, only one spot would appear.", "marks": null}, {"id": "qa_2", "type": "freeform", "question": "When analysing a chromatogram, the distance moved by the solvent from the baseline was 2.8 cm and the distance travelled by the sample was 2.3 cm. Calculate the R_f value to 2 decimal places. Using the same ink but a larger piece of paper where the solvent front travelled 9.7 cm, predict the distance moved by the sample.", "answer": "R_f = 2.3 / 2.8 = 0.82 (to 2 decimal places). Since R_f is constant for the same substance in the same solvent at the same temperature, on the larger paper: distance = R_f \u00d7 solvent front distance = 0.82 \u00d7 9.7 = 8.0 cm (to 1 decimal place).", "marks": null}, {"id": "qa_3", "type": "freeform", "question": "Flame tests on three different metal sulfates (SO\u2084\u00b2\u207b) gave three different coloured flames: lilac, red and blue-green. What metal ion was present in each test? Deduce the formulae of the three sulfates.", "answer": "Lilac flame = potassium (K\u207a), so the salt is K\u2082SO\u2084 (potassium sulfate). Red flame = lithium (Li\u207a), so the salt is Li\u2082SO\u2084 (lithium sulfate). Blue-green flame = copper(II) (Cu\u00b2\u207a), so the salt is CuSO\u2084 (copper(II) sulfate).", "marks": null}, {"id": "qa_4", "type": "freeform", "question": "Which equation from C12.09 reveals that the reaction involves precipitation?", "answer": "Equation C \u2014 CuSO\u2084(aq) + 2NaOH(aq) \u2192 Cu(OH)\u2082(s) + Na\u2082SO\u2084(aq). The state symbol (s) for Cu(OH)\u2082 shows that an insoluble solid (precipitate) is formed from two aqueous solutions.", "marks": null}, {"id": "qa_5", "type": "freeform", "question": "In the test for nitrate ions (NO\u2083\u207b), the nitrate ion is reduced to ammonia (NH\u2083) and the aluminium is oxidised. Write a half-equation for the oxidation of aluminium metal to aluminium ions.", "answer": "Al \u2192 Al\u00b3\u207a + 3e\u207b", "marks": null}, {"id": "qa_6", "type": "freeform", "question": "A colourless, odourless gas produced a white precipitate when bubbled through limewater. (a) What gas was present? (b) Give the balanced symbol equation for the reaction.", "answer": "(a) Carbon dioxide (CO\u2082). (b) CO\u2082(g) + Ca(OH)\u2082(aq) \u2192 CaCO\u2083(s) + H\u2082O(l). The white precipitate is calcium carbonate (CaCO\u2083), which is insoluble and makes the limewater appear cloudy/milky.", "marks": null}, {"id": "qa_7", "type": "freeform", "question": "A titration uses two accurate pieces of glassware. What are they and how do they differ?", "answer": "The two pieces are a volumetric pipette and a burette. A volumetric pipette measures a fixed volume of liquid very accurately (e.g. exactly 25.0 cm\u00b3). A burette measures a variable volume of liquid accurately (typically 0\u201350.0 cm\u00b3) and allows controlled dropwise addition.", "marks": null}, {"id": "qa_8", "type": "freeform", "question": "Why should methyl orange or thymolphthalein be used to detect the end-point of an acid-base titration rather than universal indicator?", "answer": "Methyl orange and thymolphthalein give a sharp, distinct colour change at a specific pH, making it easy to identify the exact end-point. Universal indicator changes colour gradually over a wide pH range, making it impossible to identify the precise point of neutralisation.", "marks": null}], "truefalse": [{"id": "tf_0", "type": "truefalse", "statement": "Accuracy \u2014 how close a result is to its true value.", "correct": true, "explanation": "Accuracy \u2014 how close a result is to its true value."}, {"id": "tf_1", "type": "truefalse", "statement": "Precision \u2014 how close repeated results are to each other.", "correct": true, "explanation": "Precision \u2014 how close repeated results are to each other."}, {"id": "tf_2", "type": "truefalse", "statement": "Resolution \u2014 the smallest change in a measurement that can be detected (e.g. a balance with 0.001 g resolution is more precise than one with 0.1 g resolution).", "correct": true, "explanation": "Resolution \u2014 the smallest change in a measurement that can be detected (e.g. a balance with 0.001 g resolution is more precise than one with 0.1 g resolution)."}, {"id": "tf_3", "type": "truefalse", "statement": "Calibration \u2014 using known standards to check a digital meter before use.", "correct": true, "explanation": "Calibration \u2014 using known standards to check a digital meter before use."}, {"id": "tf_4", "type": "truefalse", "statement": "Gas syringe \u2014 direct capture; read volume from syringe scale.", "correct": true, "explanation": "Gas syringe \u2014 direct capture; read volume from syringe scale."}, {"id": "tf_5", "type": "truefalse", "statement": "Displacement of water \u2014 collect gas in an upturned measuring cylinder filled with water.", "correct": true, "explanation": "Displacement of water \u2014 collect gas in an upturned measuring cylinder filled with water."}, {"id": "tf_6", "type": "truefalse", "statement": "Repeatable \u2014 the same person repeats the experiment and gets similar results.", "correct": true, "explanation": "Repeatable \u2014 the same person repeats the experiment and gets similar results."}, {"id": "tf_7", "type": "truefalse", "statement": "Reproducible \u2014 different people perform the experiment with similar variables and get similar results.", "correct": true, "explanation": "Reproducible \u2014 different people perform the experiment with similar variables and get similar results."}, {"id": "tf_8", "type": "truefalse", "statement": "Independent variable \u2014 the variable that is changed (plotted on x-axis).", "correct": true, "explanation": "Independent variable \u2014 the variable that is changed (plotted on x-axis)."}, {"id": "tf_9", "type": "truefalse", "statement": "Dependent variable \u2014 the variable that is measured (plotted on y-axis).", "correct": true, "explanation": "Dependent variable \u2014 the variable that is measured (plotted on y-axis)."}, {"id": "tf_10", "type": "truefalse", "statement": "Controlled variable \u2014 a variable kept constant to make the test fair.", "correct": true, "explanation": "Controlled variable \u2014 a variable kept constant to make the test fair."}, {"id": "tf_11", "type": "truefalse", "statement": "Random errors \u2014 unpredictable variation; reduced by repeating experiments, removing anomalous data, and averaging.", "correct": true, "explanation": "Random errors \u2014 unpredictable variation; reduced by repeating experiments, removing anomalous data, and averaging."}, {"id": "tf_12", "type": "truefalse", "statement": "Systematic errors \u2014 data wrong by the same amount each time (e.g. a zero error on a balance). Reduced by &quot;taring&quot; or subtracting the zero error from all readings.", "correct": true, "explanation": "Systematic errors \u2014 data wrong by the same amount each time (e.g. a zero error on a balance). Reduced by &quot;taring&quot; or subtracting the zero error from all readings."}, {"id": "tf_13", "type": "truefalse", "statement": "Anomalous data \u2014 results that do not fit the pattern; should be identified and excluded from the mean.", "correct": true, "explanation": "Anomalous data \u2014 results that do not fit the pattern; should be identified and excluded from the mean."}, {"id": "tf_14", "type": "truefalse", "statement": "Gravity filtration: filter paper in a funnel, supported on a stand.", "correct": true, "explanation": "Gravity filtration: filter paper in a funnel, supported on a stand."}]};
+let allQ = [];
+let idx = 0;
+let score = 0;
+let answered = 0;
+
+function init() {
+  allQ = [...(DATA.mcq||[]), ...(DATA.truefalse||[]), ...(DATA.freeform||[])];
+  if (!allQ.length) { document.getElementById('scoreDisplay').textContent = 'No questions available.'; return; }
+  idx = 0; score = 0; answered = 0;
+  renderAll();
+  showQuestion(0);
+}
+
+function renderAll() {
+  const c = document.getElementById('questionsContainer');
+  c.innerHTML = '';
+  allQ.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'q_' + i;
+
+    let typeLabel = q.type === 'mcq' ? 'Multiple Choice' : q.type === 'truefalse' ? 'True / False' : 'Written Answer';
+    let inner = `<div class="q-number">Question ${i+1} of ${allQ.length}</div>`;
+    inner += `<span class="q-type">${typeLabel}</span>`;
+
+    if (q.type === 'mcq') {
+      inner += `<div class="q-text">${q.question}</div>`;
+      q.options.forEach((o, oi) => {
+        inner += `<button class="option" data-qi="${i}" data-oi="${oi}" onclick="answerMCQ(${i},${oi})">${o}</button>`;
+      });
+      inner += `<div class="explanation" id="expl_${i}">${q.explanation||''}</div>`;
+    } else if (q.type === 'truefalse') {
+      inner += `<div class="q-text">${q.statement}</div>`;
+      inner += `<div class="tf-btns"><button data-qi="${i}" data-val="true" onclick="answerTF(${i},true)">True</button>`;
+      inner += `<button data-qi="${i}" data-val="false" onclick="answerTF(${i},false)">False</button></div>`;
+      inner += `<div class="explanation" id="expl_${i}">Correct statement: ${q.explanation||''}</div>`;
+    } else {
+      inner += `<div class="q-text">${q.question}</div>`;
+      inner += `<textarea class="freeform-area" id="ans_${i}" placeholder="Type your answer..."></textarea>`;
+      inner += `<div class="explanation" id="expl_${i}"><b>Model answer:</b> ${q.answer||''}</div>`;
+    }
+
+    inner += `<div class="nav-btns">`;
+    if (q.type === 'freeform') inner += `<button class="btn-reveal" onclick="revealFreeform(${i})">Show Answer</button>`;
+    else inner += `<span></span>`;
+    inner += `<button class="btn-next" id="next_${i}" onclick="nextQ()">${i===allQ.length-1?'Finish':'Next →'}</button>`;
+    inner += `</div>`;
+
+    card.innerHTML = inner;
+    c.appendChild(card);
+  });
+}
+
+function showQuestion(n) {
+  document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+  const card = document.getElementById('q_' + n);
+  if (card) card.classList.add('active');
+  document.getElementById('progressFill').style.width = ((n+1)/allQ.length*100) + '%';
+  document.getElementById('scoreDisplay').textContent = `Question ${n+1} of ${allQ.length} · Score: ${score}/${answered}`;
+}
+
+function answerMCQ(qi, oi) {
+  const q = allQ[qi];
+  const btns = document.querySelectorAll(`button[data-qi="${qi}"]`);
+  btns.forEach(b => { b.disabled = true; b.classList.remove('selected'); });
+  btns[oi].classList.add('selected');
+  if (oi === q.correct) { btns[oi].classList.add('correct'); score++; }
+  else { btns[oi].classList.add('wrong'); btns[q.correct].classList.add('correct'); }
+  answered++;
+  document.getElementById('expl_' + qi).classList.add('show');
+  document.getElementById('scoreDisplay').textContent = `Question ${qi+1} of ${allQ.length} · Score: ${score}/${answered}`;
+}
+
+function answerTF(qi, val) {
+  const q = allQ[qi];
+  const btns = document.querySelectorAll(`button[data-qi="${qi}"]`);
+  btns.forEach(b => b.disabled = true);
+  const correct = val === q.correct;
+  btns.forEach(b => {
+    if (String(b.dataset.val) === String(q.correct)) b.classList.add('correct');
+    if (b.dataset.val === String(val) && !correct) b.classList.add('wrong');
+  });
+  if (correct) score++;
+  answered++;
+  document.getElementById('expl_' + qi).classList.add('show');
+  document.getElementById('scoreDisplay').textContent = `Question ${qi+1} of ${allQ.length} · Score: ${score}/${answered}`;
+}
+
+function revealFreeform(qi) {
+  document.getElementById('expl_' + qi).classList.add('show');
+  answered++;
+  document.getElementById('scoreDisplay').textContent = `Question ${qi+1} of ${allQ.length} · Score: ${score}/${answered}`;
+}
+
+function nextQ() {
+  idx++;
+  if (idx >= allQ.length) { showResults(); return; }
+  showQuestion(idx);
+}
+
+function showResults() {
+  document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+  const pct = answered > 0 ? Math.round(score/answered*100) : 0;
+  document.getElementById('finalScore').textContent = pct + '%';
+  let grade = pct >= 90 ? 'Outstanding!' : pct >= 70 ? 'Great work!' : pct >= 50 ? 'Good effort — keep studying!' : 'Review the material and try again.';
+  document.getElementById('gradeText').textContent = grade + ` (${score}/${answered} correct)`;
+  document.getElementById('resultsCard').style.display = 'block';
+  document.getElementById('progressFill').style.width = '100%';
+  // Save to localStorage for dashboard
+  try {
+    const sessions = JSON.parse(localStorage.getItem('sf_quiz_sessions') || '[]');
+    sessions.push({ date: new Date().toISOString(), score, total: answered, pct });
+    localStorage.setItem('sf_quiz_sessions', JSON.stringify(sessions));
+  } catch(e) {}
+}
+
+function restart() {
+  document.getElementById('resultsCard').style.display = 'none';
+  init();
+}
+
+init();
+</script>
+</body>
+</html>
